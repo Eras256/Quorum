@@ -1,0 +1,1472 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Quorum - Freelance Payments with Community-Judged Disputes</title>
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Ethers.js v5 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+
+  <style>
+    /* =========================================================
+       1. GLOBAL STYLES
+    ========================================================= */
+
+    :root {
+      --bg: #eceff6;
+      --card: #ffffff;
+      --ink: #16213a;
+      --mute: #66708a;
+      --line: #d8deeb;
+      --blue: #2b4acb;
+      --mint: #1c9a74;
+      --rose: #c8344f;
+      --sand: #e9edf8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: #f7f8fc;
+      color: var(--ink);
+      font: 16px/1.5 Manrope, system-ui, sans-serif;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 16px;
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    button:hover {
+      filter: brightness(1.1);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    button.bad {
+      background: var(--rose);
+    }
+
+    button.good {
+      background: var(--mint);
+    }
+
+    button.sm {
+      padding: 6px 12px;
+      font-size: 14px;
+    }
+
+    :focus-visible {
+      outline: 3px solid #f2b134;
+      outline-offset: 2px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5.5vw, 54px);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      margin: 30px 0 8px;
+      font-weight: 800;
+      max-width: 16ch;
+    }
+
+    .sub {
+      color: var(--mute);
+      max-width: 56ch;
+      margin: 0 0 22px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin: 12px 0 5px;
+    }
+
+    input {
+      width: 100%;
+      font: inherit;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      background: var(--sand);
+      color: var(--mute);
+    }
+
+    .tab[aria-selected="true"] {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 99px;
+      background: var(--sand);
+    }
+
+    .pill.d {
+      background: #fbe0e5;
+      color: var(--rose);
+    }
+
+    .pill.ok {
+      background: #d9f2ea;
+      color: var(--mint);
+    }
+
+    .segs {
+      display: flex;
+      gap: 4px;
+      margin: 12px 0;
+    }
+
+    .seg {
+      flex: 1;
+      height: 10px;
+      border-radius: 5px;
+      background: var(--line);
+    }
+
+    .seg.done {
+      background: var(--mint);
+    }
+
+    .seg.cur {
+      background: var(--blue);
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--mute);
+    }
+
+    .acts {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .empty {
+      color: var(--mute);
+      text-align: center;
+      padding: 24px;
+    }
+
+    .hide {
+      display: none;
+    }
+
+    /* Toast notifications */
+
+    #toasts {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display: grid;
+      gap: 8px;
+      z-index: 9;
+    }
+
+    .toast {
+      background: var(--ink);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      max-width: 340px;
+      font-size: 14px;
+    }
+
+    .toast.err {
+      background: var(--rose);
+    }
+
+    .toast a {
+      color: #ffd78a;
+    }
+
+    footer {
+      color: var(--mute);
+      font-size: 13px;
+      margin: 24px 0;
+    }
+
+    /* =========================================================
+       2. LANDING PAGE
+    ========================================================= */
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: rgba(247, 248, 252, 0.96);
+      z-index: 10;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--mute);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .nav-links a:hover {
+      color: var(--blue);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 35px;
+      align-items: center;
+      padding: 85px 0;
+    }
+
+    .hero h1 {
+      margin-top: 0;
+      max-width: 650px;
+    }
+
+    .hero-art {
+      min-height: 280px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #17244a, #3658d7);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 30px;
+    }
+
+    .hero-art .shield {
+      font-size: 90px;
+    }
+
+    .section {
+      padding: 65px 0;
+      scroll-margin-top: 85px;
+    }
+
+    .section-heading {
+      max-width: 620px;
+      margin-bottom: 28px;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(27px, 4vw, 38px);
+      letter-spacing: -0.03em;
+      margin: 0 0 10px;
+    }
+
+    .section-heading p {
+      color: var(--mute);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .step {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 20px;
+    }
+
+    .step-number {
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .step h3 {
+      font-size: 17px;
+    }
+
+    .about-box {
+      background: #e9edfb;
+      border-radius: 20px;
+      padding: 32px;
+    }
+
+    .dashboard-preview {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 25px;
+    }
+
+    .dashboard-preview .preview-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+
+    .preview-tab {
+      background: var(--sand);
+      color: var(--ink);
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 25px 0;
+      color: var(--mute);
+      font-size: 13px;
+    }
+
+    /* Dashboard is hidden until the user opens it */
+
+    #dashboardPage {
+      display: none;
+    }
+
+    /* =========================================================
+       3. RESPONSIVE DESIGN
+    ========================================================= */
+
+    @media (max-width: 700px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 55px 0;
+      }
+
+      .steps {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .site-nav {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .two {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .steps {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <!-- =======================================================
+         4. NAVIGATION BAR
+    ======================================================== -->
+
+    <div class="site-nav">
+      <div class="logo">Quorum</div>
+
+      <nav class="nav-links">
+        <a href="#home" onclick="showHome()">Home</a>
+        <a href="#how" onclick="showHome()">How it Works</a>
+        <a href="#about" onclick="showHome()">About</a>
+        <a href="#dashboard" onclick="showDashboard()">Dashboard</a>
+      </nav>
+
+      <div class="top">
+        <span id="bal" class="note"></span>
+
+        <button id="wd" class="sm good hide">Withdraw</button>
+
+        <button id="checkContract" class="ghost" disabled>
+          Check contract
+        </button>
+
+        <button id="connect">Connect wallet</button>
+      </div>
+    </div>
+
+    <!-- =======================================================
+         5. LANDING PAGE
+    ======================================================== -->
+
+    <div id="homePage">
+
+      <!-- Hero section -->
+
+      <section class="hero" id="home">
+        <div>
+          <h1>Get paid without a platform in the middle.</h1>
+
+          <p class="sub">
+            A fairer way for freelancers and clients to work together.
+            Payments are secured by smart contracts, and disputes are
+            decided by independent community jurors.
+          </p>
+
+          <div class="acts">
+            <button
+              onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})"
+            >
+              Explore how it works
+            </button>
+
+            <button class="ghost" onclick="showDashboard()">
+              Open dashboard
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <div class="shield">🛡️</div>
+          <h2>Work with confidence.</h2>
+          <p>Secure payments. Fair decisions. No middlemen.</p>
+        </div>
+      </section>
+
+      <!-- How Quorum works -->
+
+      <section class="section" id="how">
+        <div class="section-heading">
+          <h2>How Quorum works</h2>
+          <p>
+            Four simple steps from starting a job to receiving payment.
+          </p>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-number">STEP 01</div>
+            <h3>Create a job</h3>
+            <p class="note">
+              The client creates a job and locks the payment into a smart contract.
+            </p>
+          </div>
+
+          <div class="step">
+            <div class="step-number">STEP 02</div>
+            <h3>Complete the work</h3>
+            <p class="note">
+              The freelancer completes the work and submits each milestone.
+            </p>
+          </div>
+
+          <div class="step">
+            <div class="step-number">STEP 03</div>
+            <h3>Approve and pay</h3>
+            <p class="note">
+              The client reviews the work and releases the milestone payment.
+            </p>
+          </div>
+
+          <div class="step">
+            <div class="step-number">STEP 04</div>
+            <h3>Resolve disputes</h3>
+            <p class="note">
+              If there's a disagreement, three community jurors vote on the outcome.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- About section -->
+
+      <section class="section" id="about">
+        <div class="about-box">
+          <div class="section-heading">
+            <h2>Built for trust, not middlemen.</h2>
+
+            <p>
+              Quorum is a decentralized freelance escrow platform.
+              It uses smart contracts to hold milestone payments and
+              a community-based jury system to resolve disagreements.
+            </p>
+
+            <p class="note">
+              Built as a prototype on the Avalanche Fuji testnet.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard preview -->
+
+      <section class="section" id="dashboard">
+        <div class="section-heading">
+          <h2>Your dashboard</h2>
+          <p>Manage jobs, payments and disputes from one place.</p>
+        </div>
+
+        <div class="dashboard-preview">
+          <b>Quorum workspace</b>
+
+          <div class="preview-tabs">
+            <span class="pill">My Jobs</span>
+            <span class="pill">Post a Job</span>
+            <span class="pill">Juror Desk</span>
+          </div>
+
+          <p class="note">
+            Connect your wallet to manage your freelance activity.
+          </p>
+
+          <button onclick="showDashboard()">Go to Dashboard</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- =======================================================
+         6. APPLICATION DASHBOARD
+    ======================================================== -->
+
+    <div id="dashboardPage">
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>Your Quorum dashboard</h2>
+          <p>Manage your jobs, payments and juror activity.</p>
+
+          <button class="ghost sm" onclick="showHome()">
+            ← Back to Home
+          </button>
+        </div>
+      </section>
+
+      <!-- Dashboard tabs -->
+
+      <div class="tabs" role="tablist">
+        <button class="tab" id="t-jobs" aria-selected="true">
+          My jobs
+        </button>
+
+        <button class="tab" id="t-new" aria-selected="false">
+          Post a job
+        </button>
+
+        <button class="tab" id="t-jury" aria-selected="false">
+          Juror desk
+        </button>
+      </div>
+
+      <!-- Jobs panel -->
+
+      <div id="p-jobs">
+        <div id="jobs" class="empty">
+          Connect your wallet to see your jobs.
+        </div>
+      </div>
+
+      <!-- Create job panel -->
+
+      <div id="p-new" class="card hide">
+        <label for="fl">Freelancer wallet address</label>
+        <input
+          id="fl"
+          placeholder="0x..."
+          spellcheck="false"
+        >
+
+        <label for="ti">Job title</label>
+        <input
+          id="ti"
+          placeholder="Logo and brand kit"
+          maxlength="60"
+        >
+
+        <div class="two">
+          <div>
+            <label for="ms">Milestone payments in AVAX (up to 5)</label>
+            <input id="ms" value="0.02, 0.03">
+          </div>
+
+          <div>
+            <label for="dl">Start deadline (days)</label>
+            <input id="dl" value="7">
+          </div>
+        </div>
+
+        <p class="note">
+          You lock the total now. Each milestone is paid when you approve it.
+          If you do nothing for the review period after a submission, the
+          freelancer can claim it. A 1% fee applies to released payments.
+        </p>
+
+        <button id="create">Lock payment and post job</button>
+      </div>
+
+      <!-- Juror panel -->
+
+      <div id="p-jury" class="card hide">
+        <div id="jinfo">
+          Connect your wallet to see your juror status.
+        </div>
+
+        <p class="note">
+          Jurors stake money, get picked at random for disputes, and vote.
+          Jurors who vote with the majority share the dispute fee plus the
+          penalties of the others. Jurors who vote against it or skip lose
+          part of their stake.
+        </p>
+
+        <div class="acts">
+          <button id="stakeBtn">Stake to become a juror</button>
+          <button id="leaveBtn" class="ghost">Withdraw my stake</button>
+        </div>
+      </div>
+
+      <footer>
+        Prototype on Avalanche Fuji testnet. Test funds only.
+        Juror selection is simplified for the demo.
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast notification container -->
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================
+       7. SMART CONTRACT CONFIGURATION
+    ========================================================= */
+
+    // Deployed JuryEscrow contract address on Avalanche Fuji.
+    const CONTRACT = "0x09c37C23D194cbb12f38d34B7907Ae5f964dbE8a";
+
+    // Avalanche Fuji Testnet chain ID.
+    const CHAIN_HEX = "0xa869";
+
+    // Avalanche Fuji block explorer.
+    const EXPLORER = "https://testnet.snowtrace.io";
+
+    // Contract ABI: functions used by the frontend.
+    const ABI = [
+      "function createJob(address freelancer,uint256[] amounts,uint64 duration,string title) payable returns (uint256)",
+
+      "function submit(uint256)",
+      "function approve(uint256)",
+      "function forceRelease(uint256)",
+      "function reclaim(uint256)",
+
+      "function dispute(uint256) payable",
+      "function vote(uint256,bool)",
+      "function resolve(uint256)",
+
+      "function joinJurors() payable",
+      "function leaveJurors()",
+      "function withdraw()",
+
+      "function jobCount() view returns (uint256)",
+
+      "function getJob(uint256) view returns (tuple(address client,address freelancer,uint64 deadline,uint64 submittedAt,uint8 next,uint8 state,uint256[] amounts))",
+
+      "function getDispute(uint256,address) view returns (address[3] jurors,uint8 fVotes,uint8 cVotes,uint64 end,uint8 myVote)",
+
+      "function stake(address) view returns (uint256)",
+      "function activeCases(address) view returns (uint256)",
+      "function balance(address) view returns (uint256)",
+
+      "function reviewPeriod() view returns (uint256)",
+      "function DISPUTE_FEE() view returns (uint256)",
+      "function MIN_STAKE() view returns (uint256)"
+    ];
+
+    /* =========================================================
+       8. APPLICATION STATE
+    ========================================================= */
+
+    const $ = id => document.getElementById(id);
+    const fmt = ethers.utils.formatEther;
+
+    let provider;
+    let signer;
+    let c;
+    let me;
+
+    let REVIEW;
+    let FEE;
+    let MINSTAKE;
+
+    /* =========================================================
+       9. GENERAL HELPER FUNCTIONS
+    ========================================================= */
+
+    // Display a temporary notification.
+    function toast(m, err, link) {
+      const d = document.createElement("div");
+
+      d.className = "toast" + (err ? " err" : "");
+
+      d.innerHTML = m + (
+        link
+          ? ` <a href="${link}" target="_blank" rel="noopener">View</a>`
+          : ""
+      );
+
+      $("toasts").appendChild(d);
+
+      setTimeout(() => d.remove(), 6000);
+    }
+
+    // Shorten wallet addresses for display.
+    const short = a => a.slice(0, 6) + "..." + a.slice(-4);
+
+    // Compare wallet addresses without case sensitivity.
+    const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+    // Convert wallet and contract errors into readable messages.
+    function errMsg(e) {
+      if (e.code === 4001 || e.code === "ACTION_REJECTED") {
+        return "You cancelled the request in your wallet.";
+      }
+
+      const m =
+        (e.error && e.error.message) ||
+        e.reason ||
+        e.message ||
+        "Something went wrong.";
+
+      return m.length > 140 ? m.slice(0, 140) + "..." : m;
+    }
+
+    // Disable a button while an operation is running.
+    async function busy(btn, fn) {
+      const t = btn.textContent;
+
+      btn.disabled = true;
+      btn.textContent = "Waiting...";
+
+      try {
+        await fn();
+      } catch (e) {
+        toast(errMsg(e), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t;
+      }
+    }
+
+    // Send a transaction, wait for confirmation, and refresh the UI.
+    async function tx(p, ok) {
+      const t = await p;
+
+      toast("Confirming...");
+
+      const r = await t.wait();
+
+      toast(
+        ok,
+        false,
+        EXPLORER + "/tx/" + r.transactionHash
+      );
+
+      await refresh();
+    }
+
+    // Calculate the remaining time until a timestamp.
+    function left(ts) {
+      const s = ts - Date.now() / 1000;
+
+      if (s <= 0) return "now";
+
+      return s > 3600
+        ? Math.ceil(s / 3600) + " h"
+        : s > 60
+          ? Math.ceil(s / 60) + " min"
+          : Math.ceil(s) + " s";
+    }
+
+    /* =========================================================
+       10. WALLET CONNECTION
+    ========================================================= */
+
+    async function connect() {
+      // Support Core Wallet and compatible injected wallets.
+      const eth = window.avalanche || window.ethereum;
+
+      if (!eth) {
+        return toast(
+          "No wallet found. Install Core Wallet and refresh.",
+          true
+        );
+      }
+
+      if (!ethers.utils.isAddress(CONTRACT)) {
+        return toast("Set CONTRACT in index.html first.", true);
+      }
+
+      await busy($("connect"), async () => {
+        // Request wallet access.
+        await eth.request({
+          method: "eth_requestAccounts"
+        });
+
+        // Switch to Avalanche Fuji if another network is selected.
+        if (
+          (await eth.request({ method: "eth_chainId" })).toLowerCase()
+          !== CHAIN_HEX
+        ) {
+          try {
+            await eth.request({
+              method: "wallet_switchEthereumChain",
+              params: [{ chainId: CHAIN_HEX }]
+            });
+          } catch (e) {
+            if (e.code !== 4902) throw e;
+
+            // Add Avalanche Fuji if it is not already in the wallet.
+            await eth.request({
+              method: "wallet_addEthereumChain",
+              params: [{
+                chainId: CHAIN_HEX,
+                chainName: "Avalanche Fuji Testnet",
+                nativeCurrency: {
+                  name: "AVAX",
+                  symbol: "AVAX",
+                  decimals: 18
+                },
+                rpcUrls: [
+                  "https://api.avax-test.network/ext/bc/C/rpc"
+                ]
+              }]
+            });
+          }
+        }
+
+        // Initialize ethers provider and signer.
+        provider = new ethers.providers.Web3Provider(eth);
+        signer = provider.getSigner();
+        me = await signer.getAddress();
+
+        // Connect to the deployed contract.
+        c = new ethers.Contract(CONTRACT, ABI, signer);
+
+        $("checkContract").disabled = false;
+
+        // Load contract settings.
+        [REVIEW, FEE, MINSTAKE] = await Promise.all([
+          c.reviewPeriod(),
+          c.DISPUTE_FEE(),
+          c.MIN_STAKE()
+        ]);
+
+        // Reload the page if the connected account or chain changes.
+        eth.on && eth.on("accountsChanged", () => location.reload());
+        eth.on && eth.on("chainChanged", () => location.reload());
+
+        $("connect").textContent = short(me);
+        $("connect").className = "ghost";
+
+        await refresh();
+      });
+
+      if (me) {
+        $("connect").textContent = short(me);
+      }
+    }
+
+    /* =========================================================
+       11. CONTRACT CONNECTION CHECK
+    ========================================================= */
+
+    async function checkContract() {
+      if (!c) {
+        return toast("Connect your wallet first.", true);
+      }
+
+      try {
+        const [count, stake, fee, review] = await Promise.all([
+          c.jobCount(),
+          c.MIN_STAKE(),
+          c.DISPUTE_FEE(),
+          c.reviewPeriod()
+        ]);
+
+        toast(
+          "Contract connected successfully!<br>" +
+          "Jobs created: " + count.toString() + "<br>" +
+          "Minimum juror stake: " + fmt(stake) + " AVAX<br>" +
+          "Dispute fee: " + fmt(fee) + " AVAX<br>" +
+          "Review period: " + review.toString() + " seconds"
+        );
+      } catch (e) {
+        toast("Contract check failed: " + errMsg(e), true);
+      }
+    }
+
+    /* =========================================================
+       12. DASHBOARD DATA REFRESH
+    ========================================================= */
+
+    async function refresh() {
+      if (!c) return;
+
+      await Promise.all([
+        loadJobs(),
+        loadJuror(),
+        loadBal()
+      ]);
+    }
+
+    // Load the user's withdrawable balance.
+    async function loadBal() {
+      const b = await c.balance(me);
+
+      $("bal").textContent = b.gt(0)
+        ? "Withdrawable: " + fmt(b) + " AVAX"
+        : "";
+
+      $("wd").classList.toggle("hide", b.isZero());
+    }
+
+    /* =========================================================
+       13. JOB LOADING AND DISPLAY
+    ========================================================= */
+
+    async function loadJobs() {
+      const n = (await c.jobCount()).toNumber();
+      const ids = [];
+
+      // Load the most recent 25 jobs.
+      for (let i = n - 1; i >= Math.max(0, n - 25); i--) {
+        ids.push(i);
+      }
+
+      const rows = await Promise.all(
+        ids.map(async id => {
+          const j = await c.getJob(id);
+
+          let d = null;
+
+          if (j.state === 1) {
+            d = await c.getDispute(id, me);
+          }
+
+          const isC = same(j.client, me);
+          const isF = same(j.freelancer, me);
+          const isJ = d && d.jurors.some(a => same(a, me));
+
+          return (isC || isF || isJ)
+            ? { id, j, d, isC, isF, isJ }
+            : null;
+        })
+      );
+
+      const mine = rows.filter(Boolean);
+
+      $("jobs").className = mine.length ? "" : "empty";
+
+      $("jobs").innerHTML = mine.length
+        ? mine.map(card).join("")
+        : "No jobs yet. Post one from the Post a job tab.";
+    }
+
+    // Build the HTML card for an individual job.
+    function card({ id, j, d, isC, isF, isJ }) {
+      const now = Date.now() / 1000;
+
+      const deadline = j.deadline.toNumber();
+      const submittedAt = j.submittedAt.toNumber();
+
+      const sub = submittedAt > 0;
+      const st = j.state;
+      const cur = j.next;
+      const rv = REVIEW.toNumber();
+
+      // Visual milestone progress indicator.
+      const segs = j.amounts.map((a, i) =>
+        `<div
+          class="seg ${
+            i < cur || st === 2
+              ? "done"
+              : i === cur
+                ? "cur"
+                : ""
+          }"
+          title="${fmt(a)} AVAX"
+        ></div>`
+      ).join("");
+
+      const role = isC
+        ? "You are the client"
+        : isF
+          ? "You are the freelancer"
+          : "You are a juror on this case";
+
+      const pill = st === 2
+        ? `<span class="pill ok">Completed</span>`
+        : st === 1
+          ? `<span class="pill d">In dispute</span>`
+          : `<span class="pill">${sub ? "Awaiting review" : "In progress"}</span>`;
+
+      let info = "";
+      let acts = "";
+
+      // Active job actions.
+      if (st === 0) {
+        if (isF && !sub) {
+          acts = `
+            <button
+              class="sm"
+              data-a="submit"
+              data-id="${id}"
+            >
+              Submit milestone ${cur + 1}
+            </button>
+          `;
+        }
+
+        if (isF && sub) {
+          const t = submittedAt + rv;
+
+          info = now >= t
+            ? "The review period has ended."
+            : "Client review ends in " + left(t) + ".";
+
+          if (now >= t) {
+            acts = `
+              <button
+                class="sm good"
+                data-a="forceRelease"
+                data-id="${id}"
+              >
+                Claim payment
+              </button>
+            `;
+          }
+        }
+
+        if (isC && sub) {
+          info = "Review ends in " + left(submittedAt + rv) + ".";
+
+          acts = `
+            <button
+              class="sm good"
+              data-a="approve"
+              data-id="${id}"
+            >
+              Approve and pay
+            </button>
+
+            <button
+              class="sm bad"
+              data-a="dispute"
+              data-id="${id}"
+            >
+              Dispute (fee ${fmt(FEE)} AVAX)
+            </button>
+          `;
+        }
+
+        if (isC && !sub && now > deadline) {
+          acts = `
+            <button
+              class="sm ghost"
+              data-a="reclaim"
+              data-id="${id}"
+            >
+              Reclaim unspent funds
+            </button>
+          `;
+        }
+      }
+
+      // Dispute actions and voting information.
+      if (st === 1 && d) {
+        const open = now < d.end.toNumber();
+        const ready = !open;
+
+        info =
+          `Votes: freelancer ${d.fVotes}, client ${d.cVotes}. ` +
+          (
+            open
+              ? "Voting closes in " + left(d.end.toNumber()) + "."
+              : "Voting closed."
+          );
+
+        if (isJ && d.myVote === 0 && open) {
+          acts += `
+            <button
+              class="sm good"
+              data-a="vote"
+              data-v="1"
+              data-id="${id}"
+            >
+              Vote freelancer
+            </button>
+
+            <button
+              class="sm bad"
+              data-a="vote"
+              data-v="0"
+              data-id="${id}"
+            >
+              Vote client
+            </button>
+          `;
+        }
+
+        if (isJ && d.myVote !== 0) {
+          info += " You voted for the " +
+            (d.myVote === 1 ? "freelancer." : "client.");
+        }
+
+        if (ready) {
+          acts += `
+            <button
+              class="sm"
+              data-a="resolve"
+              data-id="${id}"
+            >
+              Resolve dispute
+            </button>
+          `;
+        }
+      }
+
+      return `
+        <div class="card">
+          <div class="top">
+            <b>Job #${id}</b>
+            ${pill}
+          </div>
+
+          <div class="note">
+            ${role}.
+            Client ${short(j.client)},
+            freelancer ${short(j.freelancer)}
+          </div>
+
+          <div class="segs">${segs}</div>
+
+          <div class="note">
+            Milestones: ${j.amounts.map(a => fmt(a)).join(" / ")} AVAX.
+            ${st === 2
+              ? "All milestones settled."
+              : "Current: milestone " + (cur + 1) + "."}
+          </div>
+
+          ${info ? `<div class="note">${info}</div>` : ""}
+
+          ${acts ? `<div class="acts">${acts}</div>` : ""}
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       14. JOB ACTION EVENT HANDLER
+    ========================================================= */
+
+    $("jobs").addEventListener("click", e => {
+      const b = e.target.closest("button[data-a]");
+
+      if (!b) return;
+
+      const a = b.dataset.a;
+      const id = b.dataset.id;
+
+      busy(b, async () => {
+        if (a === "dispute") {
+          return tx(
+            c.dispute(id, { value: FEE }),
+            "Dispute opened. Jurors were picked."
+          );
+        }
+
+        if (a === "vote") {
+          return tx(
+            c.vote(id, b.dataset.v === "1"),
+            "Vote recorded."
+          );
+        }
+
+        return tx(
+          c[a](id),
+          {
+            submit: "Milestone submitted.",
+            approve: "Payment released.",
+            forceRelease: "Payment released.",
+            reclaim: "Funds reclaimed.",
+            resolve: "Dispute resolved."
+          }[a]
+        );
+      });
+    });
+
+    /* =========================================================
+       15. JUROR DASHBOARD
+    ========================================================= */
+
+    async function loadJuror() {
+      const [s, n] = await Promise.all([
+        c.stake(me),
+        c.activeCases(me)
+      ]);
+
+      $("jinfo").innerHTML = `
+        <b>Your stake: ${fmt(s)} AVAX</b>
+
+        <span class="pill ${s.gte(MINSTAKE) ? "ok" : ""}">
+          ${s.gte(MINSTAKE) ? "Eligible" : "Not eligible"}
+        </span>
+
+        <div class="note">
+          Minimum stake ${fmt(MINSTAKE)} AVAX.
+          Active cases: ${n}.
+        </div>
+      `;
+
+      $("stakeBtn").textContent = "Stake " + fmt(MINSTAKE) + " AVAX";
+    }
+
+    // Register as a juror by staking the minimum required amount.
+    $("stakeBtn").onclick = () =>
+      c
+        ? busy(
+            $("stakeBtn"),
+            () => tx(
+              c.joinJurors({ value: MINSTAKE }),
+              "Staked. You can now be picked as a juror."
+            )
+          )
+        : toast("Connect your wallet first.", true);
+
+    // Leave the juror pool and move the stake to the user's balance.
+    $("leaveBtn").onclick = () =>
+      c
+        ? busy(
+            $("leaveBtn"),
+            () => tx(
+              c.leaveJurors(),
+              "Stake moved to your balance. Withdraw it at the top."
+            )
+          )
+        : toast("Connect your wallet first.", true);
+
+    // Withdraw funds available to the connected wallet.
+    $("wd").onclick = () =>
+      busy(
+        $("wd"),
+        () => tx(
+          c.withdraw(),
+          "Withdrawn to your wallet."
+        )
+      );
+
+    /* =========================================================
+       16. CREATE A NEW JOB
+    ========================================================= */
+
+    $("create").onclick = () => {
+      if (!c) {
+        return toast("Connect your wallet first.", true);
+      }
+
+      busy($("create"), async () => {
+        const f = $("fl").value.trim();
+
+        if (!ethers.utils.isAddress(f)) {
+          throw new Error("Enter a valid freelancer address.");
+        }
+
+        // Convert comma-separated milestone amounts into wei.
+        let amts;
+
+        try {
+          amts = $("ms").value
+            .split(",")
+            .map(x => ethers.utils.parseEther(x.trim()));
+        } catch {
+          throw new Error("Enter amounts like 0.02, 0.03");
+        }
+
+        if (amts.length > 5 || amts.some(a => a.lte(0))) {
+          throw new Error("Use 1 to 5 amounts above zero.");
+        }
+
+        // Convert the deadline from days into seconds.
+        const days = parseFloat($("dl").value);
+
+        if (!(days > 0)) {
+          throw new Error("Enter a deadline in days.");
+        }
+
+        // Calculate the total escrow deposit.
+        const total = amts.reduce(
+          (s, a) => s.add(a),
+          ethers.constants.Zero
+        );
+
+        await tx(
+          c.createJob(
+            f,
+            amts,
+            Math.round(days * 86400),
+            $("ti").value.trim() || "Untitled",
+            { value: total }
+          ),
+          "Job posted and " + fmt(total) + " AVAX locked."
+        );
+
+        tab("jobs");
+      });
+    };
+
+    /* =========================================================
+       17. PAGE NAVIGATION
+    ========================================================= */
+
+    // Display the landing page.
+    function showHome() {
+      $("homePage").style.display = "block";
+      $("dashboardPage").style.display = "none";
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+
+    // Display the application dashboard.
+    function showDashboard() {
+      $("homePage").style.display = "none";
+      $("dashboardPage").style.display = "block";
+
+      tab("jobs");
+      refresh();
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+
+    // Switch between dashboard tabs.
+    function tab(w) {
+      ["jobs", "new", "jury"].forEach(k => {
+        $("p-" + k).classList.toggle("hide", k !== w);
+
+        $("t-" + k).setAttribute(
+          "aria-selected",
+          k === w
+        );
+      });
+    }
+
+    // Attach dashboard tab click handlers.
+    ["jobs", "new", "jury"].forEach(k => {
+      $("t-" + k).onclick = () => {
+        tab(k);
+        refresh();
+      };
+    });
+
+    /* =========================================================
+       18. GLOBAL EVENT HANDLERS
+    ========================================================= */
+
+    $("connect").onclick = connect;
+    $("checkContract").onclick = checkContract;
+
+    // Refresh dashboard information every 20 seconds.
+    // Avoid refreshing while the browser tab is hidden.
+    setInterval(() => {
+      if (c && !document.hidden) {
+        refresh();
+      }
+    }, 20000);
+  </script>
+</body>
+</html>
