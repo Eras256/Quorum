@@ -1,57 +1,76 @@
-# Sample Hardhat 3 Project (`mocha` and `ethers`)
 
-This project showcases a Hardhat 3 project using `mocha` for tests and the `ethers` library for Ethereum interactions.
+# Quorum
 
-To learn more about Hardhat 3, please visit the [Getting Started guide](https://hardhat.org/docs/getting-started#getting-started-with-hardhat-3). To share your feedback, join our [Hardhat 3](https://hardhat.org/hardhat3-telegram-group) Telegram group or [open an issue](https://github.com/NomicFoundation/hardhat/issues/new) in our GitHub issue tracker.
+**Decentralized Freelance Escrow and Dispute Resolution on Avalanche**
 
-## Project Overview
+Quorum is a decentralized freelance platform designed to make payments between clients and freelancers safer and more transparent. It uses smart contracts to hold payments in escrow, release funds through milestones, and resolve disputes through community-based juror voting.
 
-This example project includes:
+## Features
 
-- A simple Hardhat configuration file.
-- Foundry-compatible Solidity unit tests.
-- TypeScript integration tests using `mocha` and ethers.js
-- Examples demonstrating how to connect to different types of networks, including locally simulating OP mainnet.
+- **Milestone-Based Escrow:** Clients deposit funds into a smart contract before work begins.
+- **Milestone Approval:** Freelancers submit completed work for client approval.
+- **Payment Release:** Approved milestone payments are released through the smart contract.
+- **Dispute Resolution:** Clients can raise disputes over submitted milestones.
+- **Juror Voting:** Three selected jurors vote to determine the outcome of a dispute.
+- **Juror Staking and Rewards:** Jurors stake AVAX and may earn rewards or face penalties based on dispute outcomes.
 
-## Usage
+## How It Works
 
-### Running Tests
+1. A client creates a job and defines its milestones.
+2. The client deposits the required AVAX into the escrow contract.
+3. The freelancer completes and submits a milestone.
+4. The client reviews the work and approves it to release payment.
+5. If a dispute occurs, the client can open a dispute.
+6. Three selected jurors vote, and the smart contract resolves the dispute based on the voting result.
 
-To run all the tests in the project, execute the following command:
+## Technology Stack
 
-```shell
+- Solidity
+- Hardhat
+- JavaScript
+- HTML
+- CSS
+- ethers.js
+- Avalanche Fuji Testnet
+
+## Project Links
+
+- **Live Demo:** https://quorum-hackathon.netlify.app/
+- **Network:** Avalanche Fuji Testnet
+- **Smart Contract:** `0x09c37C23D194cbb12f38d34B7907Ae5f964dbE8a`
+- **Contract Explorer:** https://testnet.snowtrace.io/address/0x09c37C23D194cbb12f38d34B7907Ae5f964dbE8a
+
+## Running Locally
+
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd Quorum
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Run Tests
+
+```bash
 npx hardhat test
 ```
 
-You can also selectively run the Solidity or `mocha` tests:
+### 4. Open the Frontend
 
-```shell
-npx hardhat test solidity
-npx hardhat test mocha
-```
+Open `index.html` in your browser.
 
-### Make a deployment to Sepolia
+Make sure your wallet is connected to Avalanche Fuji Testnet.
 
-This project includes an example Ignition module to deploy the contract. You can deploy this module to a locally simulated chain or to Sepolia.
+## Project Status
 
-To run the deployment to a local chain:
+Quorum is currently a testnet prototype developed for a hackathon. It is intended for demonstration and testing, not production use.
 
-```shell
-npx hardhat ignition deploy ignition/modules/Counter.ts
-```
+## Disclaimer
 
-To run the deployment to Sepolia, you need an account with funds to send the transaction. The provided Hardhat configuration includes a Configuration Variable called `SEPOLIA_PRIVATE_KEY`, which you can use to set the private key of the account you want to use.
-
-You can set the `SEPOLIA_PRIVATE_KEY` variable using the `hardhat-keystore` plugin or by setting it as an environment variable.
-
-To set the `SEPOLIA_PRIVATE_KEY` config variable using `hardhat-keystore`:
-
-```shell
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-```
-
-After setting the variable, you can run the deployment with the Sepolia network:
-
-```shell
-npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
-```
+Use testnet AVAX only. The smart contract has not been audited for production deployment.
