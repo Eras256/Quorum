@@ -45,10 +45,9 @@ Quorum is a decentralized freelance platform designed to make payments between c
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/Quorum.git
+git clone https://github.com/Sanan-908/Quorum.git
 cd Quorum
 ```
-
 ### 2. Install Dependencies
 
 ```bash
